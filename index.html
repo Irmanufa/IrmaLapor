@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes"
+    />
+    <title>IRMA LAPOR - Sistem Informasi Laporan Resmi</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  </head>
+  <body>
+    <div class="mobile-overlay" id="mobileOverlay"></div>
+
+    <div class="app">
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <div class="logo">
+            <i class="fas fa-mosque"></i>
+            <div>
+              <h2>IRMA LAPOR</h2>
+              <p>Nurul Falah • Ujungjaya</p>
+            </div>
+          </div>
+          <button class="sidebar-close" id="sidebarClose">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav">
+          <a href="#" class="nav-link active" data-page="dashboard">
+            <i class="fas fa-tachometer-alt"></i>
+            <span>Dashboard</span>
+          </a>
+          <a href="#" class="nav-link" data-page="report">
+            <i class="fas fa-plus-circle"></i>
+            <span>Buat Laporan</span>
+          </a>
+          <a href="#" class="nav-link" data-page="history">
+            <i class="fas fa-history"></i>
+            <span>Arsip Laporan</span>
+          </a>
+          <a href="#" class="nav-link" data-page="about">
+            <i class="fas fa-info-circle"></i>
+            <span>Tentang</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="admin-info">
+            <i class="fab fa-whatsapp"></i>
+            <div>
+              <small>Laporan masuk ke</small>
+              <strong>Ketua IRMA</strong>
+              <p class="wa-number">0859-2640-6250</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main">
+        <div class="topbar">
+          <button class="menu-toggle" id="menuToggle">
+            <i class="fas fa-bars"></i>
+          </button>
+          <div class="topbar-info">
+            <div class="date-time" id="dateTime"></div>
+            <div class="stats-mini">
+              <i class="fas fa-file-alt"></i>
+              <span id="totalCount">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="content">
+          <!-- DASHBOARD PAGE -->
+          <div id="dashboardPage" class="page active">
+            <div class="page-title">
+              <h1><i class="fas fa-chart-line"></i> Dashboard</h1>
+              <p>Ringkasan aktivitas laporan IRMA</p>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-icon green">
+                  <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="stat-details">
+                  <h3 id="statTotal">0</h3>
+                  <p>Total Laporan</p>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon blue"><i class="fas fa-clock"></i></div>
+                <div class="stat-details">
+                  <h3 id="statPending">0</h3>
+                  <p>Menunggu</p>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon orange">
+                  <i class="fas fa-spinner"></i>
+                </div>
+                <div class="stat-details">
+                  <h3 id="statProcess">0</h3>
+                  <p>Diproses</p>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon purple">
+                  <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-details">
+                  <h3 id="statDone">0</h3>
+                  <p>Selesai</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="chart-wrapper">
+              <h3>
+                <i class="fas fa-chart-pie"></i> Statistik per Jenis Laporan
+              </h3>
+              <div class="chart-bars" id="chartContainer"></div>
+            </div>
+
+            <div class="recent-wrapper">
+              <h3><i class="fas fa-clock"></i> Laporan Terbaru</h3>
+              <div id="recentList" class="recent-list"></div>
+            </div>
+          </div>
+
+          <!-- REPORT PAGE -->
+          <div id="reportPage" class="page">
+            <div class="page-title">
+              <h1><i class="fas fa-pen-alt"></i> Form Laporan Resmi</h1>
+              <p>Isi data dengan lengkap dan jelas</p>
+            </div>
+
+            <div class="form-container">
+              <form id="reportForm">
+                <input type="hidden" id="editId" value="" />
+                <div class="form-row">
+                  <div class="form-group">
+                    <label><i class="fas fa-user"></i> Nama Lengkap</label>
+                    <input
+                      type="text"
+                      id="nama"
+                      placeholder="Contoh: Ahmad Fauzi bin Abdullah"
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label
+                      ><i class="fas fa-venus-mars"></i> Jenis Kelamin</label
+                    >
+                    <select id="jk" required>
+                      <option value="">Pilih</option>
+                      <option value="Laki-laki">Laki-laki</option>
+                      <option value="Perempuan">Perempuan</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label><i class="fas fa-building"></i> Divisi</label>
+                    <select id="divisi" required>
+                      <option value="">Pilih Divisi</option>
+                      <option value="Keagamaan & Kemasjidan">
+                        🕌 Keagamaan & Kemasjidan
+                      </option>
+                      <option value="HUMAS">📢 HUMAS</option>
+                      <option value="PHBI">🎉 PHBI</option>
+                      <option value="PSDM">👥 PSDM</option>
+                      <option value="Kesekretariatan">
+                        📝 Kesekretariatan
+                      </option>
+                      <option value="PDD">📚 PDD</option>
+                      <option value="BPH">⚙️ BPH</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label><i class="fas fa-tag"></i> Jenis Laporan</label>
+                    <select id="jenisLaporan" required>
+                      <option value="">Pilih Jenis</option>
+                      <option value="Masalah Umum">Masalah Umum</option>
+                      <option value="Tragedi">Tragedi</option>
+                      <option value="Pelecehan">Pelecehan</option>
+                      <option value="Kecelakaan">Kecelakaan</option>
+                      <option value="Pelanggaran">Pelanggaran</option>
+                      <option value="Kekerasan">Kekerasan</option>
+                      <option value="Saran">Saran / Masukan</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label><i class="fas fa-flag"></i> Tingkat Prioritas</label>
+                    <div class="priority-group">
+                      <label class="priority-radio">
+                        <input
+                          type="radio"
+                          name="priority"
+                          value="Normal"
+                          checked
+                        />
+                        <span>🟢 Normal</span>
+                      </label>
+                      <label class="priority-radio">
+                        <input type="radio" name="priority" value="Penting" />
+                        <span>🟠 Penting</span>
+                      </label>
+                      <label class="priority-radio">
+                        <input type="radio" name="priority" value="Darurat" />
+                        <span>🔴 Darurat</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label><i class="fas fa-image"></i> Lampiran Gambar</label>
+                    <div class="file-drop" id="fileDrop">
+                      <i class="fas fa-cloud-upload-alt"></i>
+                      <p>Klik atau drag & drop gambar</p>
+                      <input type="file" id="gambar" accept="image/*" hidden />
+                    </div>
+                    <div id="previewImg" class="preview-img"></div>
+                  </div>
+                </div>
+
+                <div class="form-group full-width">
+                  <label
+                    ><i class="fas fa-align-left"></i> Deskripsi Kejadian</label
+                  >
+                  <textarea
+                    id="deskripsi"
+                    rows="6"
+                    placeholder="Jelaskan secara detail: Kapan, dimana, siapa saja yang terlibat, kronologi kejadian..."
+                    required
+                  ></textarea>
+                  <div class="char-count">
+                    <span id="charCount">0</span> / 1500 karakter
+                  </div>
+                </div>
+
+                <div class="form-buttons">
+                  <button type="submit" class="btn-submit" id="submitBtn">
+                    <i class="fas fa-paper-plane"></i> Kirim Laporan
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-cancel"
+                    id="cancelEditBtn"
+                    style="display: none"
+                  >
+                    <i class="fas fa-times"></i> Batal Edit
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- HISTORY PAGE -->
+          <div id="historyPage" class="page">
+            <div class="page-title">
+              <h1><i class="fas fa-archive"></i> Arsip Laporan</h1>
+              <p>Semua laporan yang telah masuk</p>
+            </div>
+
+            <div class="filter-bar">
+              <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input
+                  type="text"
+                  id="searchInput"
+                  placeholder="Cari nama atau deskripsi..."
+                />
+              </div>
+              <select id="filterJenis" class="filter-select">
+                <option value="all">Semua Jenis</option>
+                <option value="Masalah Umum">Masalah Umum</option>
+                <option value="Tragedi">Tragedi</option>
+                <option value="Pelecehan">Pelecehan</option>
+                <option value="Kecelakaan">Kecelakaan</option>
+                <option value="Pelanggaran">Pelanggaran</option>
+                <option value="Kekerasan">Kekerasan</option>
+              </select>
+              <select id="filterDivisi" class="filter-select">
+                <option value="all">Semua Divisi</option>
+                <option value="Keagamaan & Kemasjidan">
+                  Keagamaan & Kemasjidan
+                </option>
+                <option value="HUMAS">HUMAS</option>
+                <option value="PHBI">PHBI</option>
+                <option value="PSDM">PSDM</option>
+                <option value="Kesekretariatan">Kesekretariatan</option>
+                <option value="PDD">PDD</option>
+                <option value="BPH">BPH</option>
+              </select>
+              <button id="exportBtn" class="btn-export">
+                <i class="fas fa-download"></i> Export CSV
+              </button>
+            </div>
+
+            <div id="reportsList" class="reports-list"></div>
+          </div>
+
+          <!-- ABOUT PAGE -->
+          <div id="aboutPage" class="page">
+            <div class="page-title">
+              <h1><i class="fas fa-info-circle"></i> Tentang Sistem</h1>
+              <p>IRMA LAPOR - Sistem Informasi Laporan</p>
+            </div>
+
+            <div class="about-card">
+              <div class="about-header">
+                <i class="fas fa-mosque"></i>
+                <h2>IRMA LAPOR</h2>
+                <p>Ikatan Remaja Masjid Jami Nurul Falah</p>
+                <p class="alamat">Desa Ujungjaya</p>
+              </div>
+
+              <div class="about-divisi">
+                <h3><i class="fas fa-users"></i> 7 Divisi IRMA</h3>
+                <div class="divisi-list">
+                  <span>🕌 Keagamaan & Kemasjidan</span>
+                  <span>📢 HUMAS</span>
+                  <span>🎉 PHBI</span>
+                  <span>👥 PSDM</span>
+                  <span>📝 Kesekretariatan</span>
+                  <span>📚 PDD</span>
+                  <span>⚙️ BPH</span>
+                </div>
+              </div>
+
+              <div class="about-features">
+                <div class="feature">
+                  <i class="fas fa-print"></i>
+                  <h4>Cetak PDF</h4>
+                  <p>Setiap laporan bisa dicetak sebagai dokumen resmi</p>
+                </div>
+                <div class="feature">
+                  <i class="fab fa-whatsapp"></i>
+                  <h4>Notifikasi WhatsApp</h4>
+                  <p>Laporan langsung masuk ke Ketua IRMA</p>
+                </div>
+                <div class="feature">
+                  <i class="fas fa-chart-line"></i>
+                  <h4>Dashboard Analitik</h4>
+                  <p>Pantau statistik laporan secara real-time</p>
+                </div>
+              </div>
+
+              <div class="contact-card">
+                <h4><i class="fab fa-whatsapp"></i> Kontak Admin</h4>
+                <p>0859-2640-6250 (Ketua IRMA)</p>
+                <small>Setiap laporan akan otomatis dikirim ke nomor ini</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Modal Detail dengan CRUD -->
+    <div id="detailModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3><i class="fas fa-file-alt"></i> Detail Laporan</h3>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer">
+          <button id="editBtn" class="btn-edit">
+            <i class="fas fa-edit"></i> Edit
+          </button>
+          <button id="deleteBtn" class="btn-delete">
+            <i class="fas fa-trash"></i> Hapus
+          </button>
+          <button id="pdfBtn" class="btn-pdf">
+            <i class="fas fa-file-pdf"></i> Cetak PDF
+          </button>
+          <button id="waBtn" class="btn-wa">
+            <i class="fab fa-whatsapp"></i> Kirim ke WA
+          </button>
+          <button id="statusBtn" class="btn-status">
+            <i class="fas fa-exchange-alt"></i> Ubah Status
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== MODAL KONFIRMASI CSS ========== -->
+    <div id="confirmModal" class="confirm-modal">
+      <div class="confirm-modal-content">
+        <div class="confirm-modal-header" id="confirmHeader">
+          <i class="fas fa-question-circle"></i>
+          <h3>Konfirmasi</h3>
+        </div>
+        <div class="confirm-modal-body">
+          <p id="confirmMessage">Apakah Anda yakin?</p>
+        </div>
+        <div class="confirm-modal-footer">
+          <button id="confirmYesBtn" class="confirm-btn confirm-yes">
+            <i class="fas fa-check"></i> Ya, Hapus
+          </button>
+          <button id="confirmNoBtn" class="confirm-btn confirm-no">
+            <i class="fas fa-times"></i> Batal
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification CSS -->
+    <div id="toast" class="toast">
+      <div class="toast-icon" id="toastIcon">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div class="toast-content">
+        <div class="toast-title" id="toastTitle">Sukses!</div>
+        <div class="toast-message" id="toastMessage">Pesan berhasil</div>
+      </div>
+      <button class="toast-close" id="toastClose">&times;</button>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingOverlay" class="loading-overlay">
+      <div class="loading-spinner">
+        <div class="spinner"></div>
+        <p>Memproses...</p>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
